@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pidi | Catch the con before it catches you</title>
+  <meta name="description" content="Paste a suspicious message or call script and Pidi shows the fraud warning signs in it. Free, private, runs in your browser.">
+  <style>
+    :root { --ink: #14102b; --paper: #fff8ec; --violet: #6c3bff; --pink: #ff4f8b; --yellow: #ffd23f; --mint: #2fe0a8; --shadow: 5px 5px 0 var(--ink); --display: "Arial Black", "Segoe UI Black", Impact, sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: system-ui, "Segoe UI", Arial, sans-serif; line-height: 1.55; }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 20px; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .logo { display: inline-block; font-family: var(--display); font-size: 2rem; padding: 2px 16px; background: var(--yellow); border: 3px solid var(--ink); box-shadow: var(--shadow); transform: rotate(-2deg); }
+    .back { color: var(--ink); font-weight: 700; }
+    h1 { font-family: var(--display); font-size: clamp(2.2rem, 7vw, 4rem); line-height: 1.05; margin: 32px 0 12px; max-width: 14em; }
+    h2 { font-family: var(--display); font-size: 1.6rem; margin: 48px 0 16px; }
+    .lead { font-size: 1.15rem; max-width: 34em; }
+    .chips { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0 0; padding: 0; list-style: none; }
+    .chips li { padding: 4px 12px; font-weight: 700; border: 3px solid var(--ink); background: var(--mint); }
+    .chips li:nth-child(2) { background: var(--pink); color: #fff; }
+    .chips li:nth-child(3) { background: var(--violet); color: #fff; }
+    .card { margin-top: 28px; padding: 22px; background: #fff; border: 3px solid var(--ink); box-shadow: var(--shadow); }
+    label { font-weight: 800; font-size: 1.1rem; }
+    textarea { width: 100%; margin-top: 10px; padding: 12px; font: inherit; color: var(--ink); background: var(--paper); border: 3px solid var(--ink); }
+    :focus-visible { outline: 4px solid var(--violet); outline-offset: 2px; }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+    button { padding: 12px 22px; font: inherit; font-weight: 800; color: var(--ink); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); cursor: pointer; }
+    button:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
+    .go { background: var(--yellow); }
+    .try { background: #fff; }
+    .note { margin: 12px 0 0; font-size: 0.92rem; }
+    .track { height: 22px; margin-top: 24px; background: #fff; border: 3px solid var(--ink); }
+    .fill { height: 100%; width: 6%; background: var(--mint); transition: width 0.3s; }
+    .fill.mid { background: var(--yellow); }
+    .fill.high { background: var(--pink); }
+    .verdict { margin: 16px 0 0; padding: 14px 16px; border: 3px solid var(--ink); background: var(--mint); }
+    .verdict.mid { background: var(--yellow); }
+    .verdict.high { background: var(--pink); color: #fff; }
+    .verdict strong { display: block; font-family: var(--display); font-size: 1.3rem; }
+    .flags { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 12px; }
+    .flags li { padding: 12px 14px; border: 3px solid var(--ink); border-left: 14px solid var(--violet); background: #fff; }
+    .flags strong { display: block; }
+    .cons { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 20px; }
+    .con { border: 3px solid var(--ink); background: #fff; box-shadow: var(--shadow); }
+    .con h3 { margin: 0; padding: 10px 14px; font-size: 1.05rem; border-bottom: 3px solid var(--ink); }
+    .con:nth-child(1) h3 { background: var(--yellow); }
+    .con:nth-child(2) h3 { background: var(--mint); }
+    .con:nth-child(3) h3 { background: var(--pink); color: #fff; }
+    .con:nth-child(4) h3 { background: var(--violet); color: #fff; }
+    .con p { margin: 0; padding: 12px 14px; }
+    .help { margin-top: 48px; padding: 22px; background: var(--ink); color: #fff; border: 3px solid var(--ink); }
+    .help strong { font-family: var(--display); font-size: 1.4rem; }
+    .help a { color: var(--yellow); }
+    footer { padding: 24px 0 40px; font-size: 0.92rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <span class="logo">Pidi</span>
+      <a class="back" href="https://goprijalas.github.io">Made by Goprijalas</a>
+    </header>
+
+    <h1>Catch the con before it catches you.</h1>
+    <p class="lead">Got a strange message or call? Paste it here. Pidi shows the fraud warning signs hiding inside it.</p>
+    <ul class="chips">
+      <li>Free</li>
+      <li>Private</li>
+      <li>Tamil and English words</li>
+    </ul>
+
+    <div class="card">
+      <label for="msg">Paste the message or type what the caller said</label>
+      <textarea id="msg" rows="6" placeholder="Example: Your SIM will be blocked today. Update KYC at this link..."></textarea>
+      <div class="row">
+        <button type="button" class="go" onclick="checkText()">Catch it</button>
+        <button type="button" class="try" onclick="fillExample()">Try an example</button>
+      </div>
+      <p class="note">Your text stays in your browser. Nothing is sent anywhere.</p>
+      <div id="result" aria-live="polite"></div>
+    </div>
+
+    <h2>Common cons right now</h2>
+    <div class="cons">
+      <div class="con"><h3>Digital arrest</h3><p>A caller says they are police or CBI and that you are "under arrest" on a video call. Real police do not arrest or collect money over a call.</p></div>
+      <div class="con"><h3>UPI collect request</h3><p>They say they are sending you money and ask you to approve a request. You never need your UPI PIN to receive money.</p></div>
+      <div class="con"><h3>Fake KYC</h3><p>A message says your SIM or account will be blocked unless you update KYC through a link. Go to the official app or website yourself.</p></div>
+      <div class="con"><h3>Easy money jobs</h3><p>"Earn daily for likes or tasks" and "guaranteed returns" are bait. First you pay a little, then you lose a lot.</p></div>
+    </div>
+
+    <div class="help">
+      <strong>Already lost money or shared an OTP or PIN?</strong>
+      <p>Call <strong>1930</strong>, the national cyber crime helpline, right now. Then report at <a href="https://cybercrime.gov.in" rel="noopener">cybercrime.gov.in</a> and call your bank. Acting fast helps.</p>
+    </div>
+
+    <footer>Pidi only spots common warning signs. It cannot tell if a message is genuine, so it never says a message is safe.</footer>
+  </div>
+
+  <script>
+    /* ENGINE: the rules and scoring. Later this moves to its own file so the website, extension and app can share it. */
+    const RULES = [
+      { w: 2, title: "Pretends to be police, CBI, customs, a court or another authority",
+        why: "Cons use official names to scare you. Police and agencies do not arrest people or collect money over a phone or video call.",
+        re: [/\b(police|cbi|enforcement directorate|ed officer|customs|narcotics|cyber ?cell|cyber ?crime|court|warrant|trai|rbi|income tax)\b/, /digital arrest/, /கைது|போலீஸ்|காவல்/] },
+      { w: 1, title: "Creates fear or urgency",
+        why: "They want you to act before you think. Real organisations give you time and proper written notice.",
+        re: [/\b(immediately|urgent|urgently|right now|last warning|final notice|act now|or else)\b/, /within \d+ ?(hours?|hrs?|minutes?|mins?)/, /\b(blocked|suspended|deactivated|disconnected|legal action|arrested|arrest)\b/, /உடனடியாக|உடனே|அவசரம்/] },
+      { w: 2, title: "Asks for your OTP, PIN, CVV, password or card details",
+        why: "No bank, company or officer needs your OTP, PIN or CVV. Anyone who asks is trying to steal from you.",
+        re: [/\b(otp|pin|cvv|password|passcode)\b/, /(aadhaar|aadhar|pan) (number|card|details)/, /card (number|details)/, /ஓடிபி|பின் நம்பர்|கடவுச்சொல்/] },
+      { w: 2, title: "Asks you to send or pay money",
+        why: "Fines, 'verification deposits' and transfers to a 'safe account' are classic tricks. Genuine authorities never ask for this.",
+        re: [/(pay|transfer|send|deposit|remit)[^.\n]{0,40}(fine|penalty|fee|charges?|amount|money|rs\.?|₹|rupees|inr|\d{3,})/, /(safe|secure|verification|rbi|government) account/, /(refundable|security deposit|processing fee|registration fee|clearance (fee|charge))/, /பணம் அனுப்/] },
+      { w: 1, title: "Has a link, asks you to install an app or share your screen",
+        why: "Fake links steal passwords. Remote apps such as AnyDesk let cons control your phone and bank apps.",
+        re: [/https?:\/\//, /\b(bit\.ly|tinyurl|goo\.gl|wa\.me)\b/, /\.apk\b/, /\b(anydesk|teamviewer|quicksupport|rustdesk)\b/, /(install|download)[^.\n]{0,30}(app|apk|software)/] },
+      { w: 1, title: "Offers easy money, a prize or guaranteed returns",
+        why: "If it sounds too good to be true, it is. Fake jobs, lotteries and 'guaranteed' investments are common.",
+        re: [/(guaranteed|assured) (returns?|profit|income)/, /(double|triple) your money/, /\b(lottery|lucky draw|jackpot|risk[- ]?free|high returns?)\b/, /you (have )?won/, /(work from home|part[- ]?time job)[^.\n]{0,60}(earn|income|salary|per day|daily)/, /task[^.\n]{0,30}(earn|commission)/] },
+      { w: 1, title: "Threatens to block your KYC, SIM, account or service",
+        why: "Fake KYC and 'your SIM will be blocked' messages are used to get your details. Check with the real company yourself.",
+        re: [/\bkyc\b/, /(sim|account|card|electricity|gas)[^.\n]{0,30}(blocked|suspended|disconnected|expire|deactivat)/] },
+      { w: 2, raw: true, title: "Tells you to keep it secret or stay on the call",
+        why: "Cons isolate you so nobody can warn you. Talk to a family member or friend before you do anything.",
+        re: [/(do not|don't|dont|never) (tell|inform|discuss)[^.\n]{0,30}(anyone|family|parents|friends|bank|others)/, /(stay|remain|keep)[^.\n]{0,20}(on )?(the )?(call|video|line|camera)/, /\b(confidential|secret)\b/, /யாரிடமும் சொல்ல/] }
+    ];
+
+    function scan(input) {
+      const raw = input.toLowerCase();
+      const cleaned = raw.replace(/(do not|don't|dont|never)\s+(share|tell|give|send|disclose|reveal)[^.\n]{0,50}/g, " ");
+      let score = 0;
+      const hits = [];
+      RULES.forEach(r => {
+        if (r.re.some(x => x.test(r.raw ? raw : cleaned))) { score += r.w; hits.push(r); }
+      });
+      return { score, hits };
+    }
+
+    /* PAGE: reads the box, shows the result. */
+    function checkText() {
+      const text = document.getElementById("msg").value.trim();
+      const out = document.getElementById("result");
+      if (text.length < 10) {
+        out.innerHTML = '<p class="verdict mid"><strong>Nothing to check yet</strong>Paste a message or type what the caller said first.</p>';
+        return;
+      }
+      const { score, hits } = scan(text);
+      let cls = "", head, note;
+      if (score === 0) {
+        head = "No common warning signs found";
+        note = "That does not mean it is genuine. If you feel unsure, call the official number on your bank card or the company's real website, or ask someone you trust.";
+      } else if (score <= 2) {
+        cls = "mid"; head = "A few warning signs. Slow down.";
+        note = "Do not click, pay or share anything until you check with the real organisation.";
+      } else if (score <= 4) {
+        cls = "high"; head = "Several warning signs. Treat it as a con.";
+        note = "Do not reply, pay or share any code. End the call or ignore the message.";
+      } else {
+        cls = "high"; head = "Many warning signs. Very likely a con.";
+        note = "Stop. Do not pay or share anything. End the call and tell a family member now.";
+      }
+      const pct = Math.max(6, Math.min(score, 6) / 6 * 100);
+      let html = `<div class="track" aria-hidden="true"><div class="fill ${cls}" style="width:${pct}%"></div></div>`;
+      html += `<p class="verdict ${cls}"><strong>${head}</strong>${note}</p>`;
+      if (hits.length) {
+        html += '<ul class="flags">';
+        hits.forEach(h => { html += `<li><strong>${h.title}</strong>${h.why}</li>`; });
+        html += "</ul>";
+      }
+      out.innerHTML = html;
+    }
+
+    function fillExample() {
+      document.getElementById("msg").value =
+        "This is an officer from CBI. A parcel in your name has illegal items. You are under digital arrest. Stay on the video call and do not tell anyone. Pay Rs 50000 to the RBI safe account immediately or you will be arrested.";
+      checkText();
+    }
+  </script>
+</body>
+</html>
