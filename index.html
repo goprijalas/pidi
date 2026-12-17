@@ -67,7 +67,7 @@
     <ul class="chips">
       <li>Free</li>
       <li>Private</li>
-      <li>Tamil and English words</li>
+      <li>Many Indian languages</li>
     </ul>
 
     <div class="card">
@@ -94,36 +94,54 @@
       <p>Call <strong>1930</strong>, the national cyber crime helpline, right now. Then report at <a href="https://cybercrime.gov.in" rel="noopener">cybercrime.gov.in</a> and call your bank. Acting fast helps.</p>
     </div>
 
-    <footer>Pidi only spots common warning signs. It cannot tell if a message is genuine, so it never says a message is safe.</footer>
+    <footer>Pidi works best in English, Hindi and Hinglish, and Tamil and Tanglish. Telugu, Kannada, Malayalam, Bengali, Marathi and Gujarati have basic support while we add more words. Pidi only spots common warning signs. It cannot tell if a message is genuine, so it never says a message is safe.</footer>
   </div>
 
   <script>
-    /* ENGINE: the rules and scoring. Later this moves to its own file so the website, extension and app can share it. */
+    /* ENGINE: words and rules by language. Later this moves to its own file so the website, extension and app can share it. */
+    const Lt = a => "\\b(?:" + a.join("|") + ")\\b";
+    const N = a => "(?:" + a.join("|") + ")";
+    const R = (...p) => new RegExp(p.join("|"), "i");
+    const near = (a, b) => new RegExp("(?:" + a + ")[^.\\n]{0,50}(?:" + b + ")|(?:" + b + ")[^.\\n]{0,50}(?:" + a + ")", "i");
+
+    const SENS = Lt(["otp", "pin", "cvv", "password", "passcode"]) + "|" + N(["ओटीपी", "पिन", "पासवर्ड", "ஓடிபி", "பின் நம்பர்", "கடவுச்சொல்", "ఓటీపీ", "పిన్", "ಒಟಿಪಿ", "ಪಿನ್", "ഒടിപി", "പിൻ", "ওটিপি", "পিন", "ઓટીપી", "પિન"]);
+    const ASK = Lt(["share", "send", "tell", "give", "provide", "enter", "confirm", "verify", "read out", "batao", "bataiye", "bata do", "bhejo", "bhejiye", "bol do", "dijiye", "sollunga", "anuppunga", "kudunga", "pannunga", "cheppandi", "pampandi", "ivvandi", "heli", "kalisi", "parayoo", "ayakkoo"]) + "|" + N(["बताओ", "बताइए", "बता दो", "भेजो", "भेजिए", "दीजिए", "சொல்லுங்கள்", "அனுப்புங்கள்", "கொடுங்கள்", "చెప్పండి", "పంపండి", "ఇవ్వండి", "ಹೇಳಿ", "ಕಳುಹಿಸಿ", "ನೀಡಿ", "പറയൂ", "അയക്കൂ", "നൽകൂ", "বলুন", "পাঠান", "કહો", "મોકલો", "આપો"]);
+
     const RULES = [
       { w: 2, title: "Pretends to be police, CBI, customs, a court or another authority",
         why: "Cons use official names to scare you. Police and agencies do not arrest people or collect money over a phone or video call.",
-        re: [/\b(police|cbi|enforcement directorate|ed officer|customs|narcotics|cyber ?cell|cyber ?crime|court|warrant|trai|rbi|income tax)\b/, /digital arrest/, /கைது|போலீஸ்|காவல்/] },
+        re: [R(Lt(["police", "cbi", "enforcement directorate", "ed officer", "customs", "narcotics", "cyber ?cell", "cyber ?crime", "court", "warrant", "trai", "rbi", "income tax", "digital arrest", "crime branch", "giraftar", "giraftari", "kaithu"]),
+          N(["पुलिस", "पोलीस", "सीबीआई", "कस्टम", "कोर्ट", "वारंट", "गिरफ्तार", "अटक", "डिजिटल अरेस्ट", "போலீஸ்", "காவல்", "கைது", "சிபிஐ", "நீதிமன்றம்", "వారెంట్", "పోలీస్", "సీబీఐ", "అరెస్ట్", "కోర్టు", "ಪೊಲೀಸ್", "ಸಿಬಿಐ", "ಅರೆಸ್ಟ್", "ಬಂಧ", "ಕೋರ್ಟ್", "പോലീസ്", "സിബിഐ", "അറസ്റ്റ്", "കോടതി", "পুলিশ", "সিবিআই", "গ্রেপ্তার", "গ্রেফতার", "আদালত", "પોલીસ", "સીબીઆઈ", "ધરપકડ", "કોર્ટ"]))] },
       { w: 1, title: "Creates fear or urgency",
         why: "They want you to act before you think. Real organisations give you time and proper written notice.",
-        re: [/\b(immediately|urgent|urgently|right now|last warning|final notice|act now|or else)\b/, /within \d+ ?(hours?|hrs?|minutes?|mins?)/, /\b(blocked|suspended|deactivated|disconnected|legal action|arrested|arrest)\b/, /உடனடியாக|உடனே|அவசரம்/] },
+        re: [R(Lt(["immediately", "urgent", "urgently", "right now", "last warning", "final notice", "act now", "or else", "blocked", "suspended", "deactivated", "disconnected", "legal action", "arrested", "arrest", "turant", "foran", "band ho jayega", "block ho jayega", "block ho jaayega", "udane", "udanadiya", "block aagum"]),
+          N(["तुरंत", "फौरन", "ब्लॉक", "बंद हो जाएगा", "निलंबित", "உடனடியாக", "உடனே", "அவசரம்", "முடக்கப்படும்", "தடை செய்யப்படும்", "వెంటనే", "అత్యవసరం", "బ్లాక్", "ತಕ್ಷಣ", "ತುರ್ತು", "ಬ್ಲಾಕ್", "ഉടൻ", "അടിയന്തര", "ബ്ലോക്ക്", "এখনই", "জরুরি", "ব্লক", "অবিলম্বে", "તાત્કાલિક", "તરત", "બ્લોક"]),
+          "within \\d+ ?(?:hours?|hrs?|minutes?|mins?)")] },
       { w: 2, title: "Asks for your OTP, PIN, CVV, password or card details",
         why: "No bank, company or officer needs your OTP, PIN or CVV. Anyone who asks is trying to steal from you.",
-        re: [/\b(otp|pin|cvv|password|passcode)\b/, /(aadhaar|aadhar|pan) (number|card|details)/, /card (number|details)/, /ஓடிபி|பின் நம்பர்|கடவுச்சொல்/] },
+        re: [near(ASK, SENS), /(aadhaar|aadhar|pan) (number|card|details)/i, /card (number|details)/i] },
       { w: 2, title: "Asks you to send or pay money",
         why: "Fines, 'verification deposits' and transfers to a 'safe account' are classic tricks. Genuine authorities never ask for this.",
-        re: [/(pay|transfer|send|deposit|remit)[^.\n]{0,40}(fine|penalty|fee|charges?|amount|money|rs\.?|₹|rupees|inr|\d{3,})/, /(safe|secure|verification|rbi|government) account/, /(refundable|security deposit|processing fee|registration fee|clearance (fee|charge))/, /பணம் அனுப்/] },
+        re: [/(pay|transfer|send|deposit|remit)[^.\n]{0,40}(fine|penalty|fee|charges?|amount|money|rs\.?|₹|rupees|inr|\d{3,})/i, /(safe|secure|verification|rbi|government) account/i, /(refundable|security deposit|processing fee|registration fee|clearance (fee|charge))/i,
+          R(Lt(["paise bhejo", "paisa bhejo", "jurmana", "jama karo", "panam anuppunga"]),
+          N(["पैसे भेज", "जुर्माना", "जमा करें", "ट्रांसफर करें", "பணம் அனுப்", "அபராதம்", "செலுத்த வேண்டும்", "డబ్బు పంపండి", "జరిమానా", "చెల్లించండి", "ಹಣ ಕಳುಹಿಸಿ", "ದಂಡ", "ಪಾವತಿಸಿ", "പണം അയക്ക", "പിഴ", "അടയ്ക്കണം", "টাকা পাঠান", "জরিমানা", "জমা দিন", "પૈસા મોકલો", "દંડ", "જમા કરો"]))] },
       { w: 1, title: "Has a link, asks you to install an app or share your screen",
         why: "Fake links steal passwords. Remote apps such as AnyDesk let cons control your phone and bank apps.",
-        re: [/https?:\/\//, /\b(bit\.ly|tinyurl|goo\.gl|wa\.me)\b/, /\.apk\b/, /\b(anydesk|teamviewer|quicksupport|rustdesk)\b/, /(install|download)[^.\n]{0,30}(app|apk|software)/] },
+        re: [/https?:\/\//i, /\bwww\./i, /\b(bit\.ly|tinyurl|goo\.gl|wa\.me|t\.me)\b/i, /\.apk\b/i, /\b(anydesk|teamviewer|quicksupport|rustdesk)\b/i, /(install|download)[^.\n]{0,30}(app|apk|software)/i] },
       { w: 1, title: "Offers easy money, a prize or guaranteed returns",
         why: "If it sounds too good to be true, it is. Fake jobs, lotteries and 'guaranteed' investments are common.",
-        re: [/(guaranteed|assured) (returns?|profit|income)/, /(double|triple) your money/, /\b(lottery|lucky draw|jackpot|risk[- ]?free|high returns?)\b/, /you (have )?won/, /(work from home|part[- ]?time job)[^.\n]{0,60}(earn|income|salary|per day|daily)/, /task[^.\n]{0,30}(earn|commission)/] },
+        re: [/(guaranteed|assured) (returns?|profit|income)/i, /(double|triple) your money/i, /you (have )?won/i, /(work from home|part[- ]?time job)[^.\n]{0,60}(earn|income|salary|per day|daily)/i, /task[^.\n]{0,30}(earn|commission)/i,
+          R(Lt(["lottery", "lucky draw", "jackpot", "risk[- ]?free", "high returns?", "inaam", "paisa double", "ghar baithe kamao"]),
+          N(["लॉटरी", "इनाम", "घर बैठे कमाएं", "दोगुना", "லாட்டரி", "பரிசு", "இரட்டிப்பு", "లాటరీ", "బహుమతి", "రెట్టింపు", "ಲಾಟರಿ", "ಬಹುಮಾನ", "ಡಬಲ್", "ലോട്ടറി", "സമ്മാനം", "ഇരട്ടി", "লটারি", "পুরস্কার", "দ্বিগুণ", "લોટરી", "ઇનામ", "બમણા"]))] },
       { w: 1, title: "Threatens to block your KYC, SIM, account or service",
         why: "Fake KYC and 'your SIM will be blocked' messages are used to get your details. Check with the real company yourself.",
-        re: [/\bkyc\b/, /(sim|account|card|electricity|gas)[^.\n]{0,30}(blocked|suspended|disconnected|expire|deactivat)/] },
+        re: [R(Lt(["kyc", "sim band", "sim block", "account band", "account block"]), N(["केवाईसी", "கேஒய்சி", "கே\\.ஒய்\\.சி", "కేవైసీ", "ಕೆವೈಸಿ", "കെവൈസി", "কেওয়াইসি", "કેવાયસી"])),
+          /(sim|account|card|electricity|gas)[^.\n]{0,30}(blocked|suspended|disconnected|expire|deactivat)/i] },
       { w: 2, raw: true, title: "Tells you to keep it secret or stay on the call",
         why: "Cons isolate you so nobody can warn you. Talk to a family member or friend before you do anything.",
-        re: [/(do not|don't|dont|never) (tell|inform|discuss)[^.\n]{0,30}(anyone|family|parents|friends|bank|others)/, /(stay|remain|keep)[^.\n]{0,20}(on )?(the )?(call|video|line|camera)/, /\b(confidential|secret)\b/, /யாரிடமும் சொல்ல/] }
+        re: [/(do not|don't|dont|never) (tell|inform|discuss)[^.\n]{0,30}(anyone|family|parents|friends|bank|others)/i, /(stay|remain|keep)[^.\n]{0,20}(on )?(the )?(call|video|line|camera)/i, /keep (this|it) (confidential|secret)/i,
+          R(Lt(["mat batana", "mat bolna", "kisi ko batana nahi", "video call par bane raho", "call mat kaato", "call cut mat karna", "yaarkitayum solla vendam", "yarkittayum solla vendam", "call cut pannadheenga"]),
+          N(["किसी को मत बताना", "किसी को न बताना", "वीडियो कॉल पर बने रहें", "யாரிடமும் சொல்ல வேண்டாம்", "யாரிடமும் சொல்லாதீர்கள்", "ఎవరికీ చెప్పొద్దు", "ఎవరికీ చెప్పవద్దు", "ಯಾರಿಗೂ ಹೇಳಬೇಡಿ", "ആരോടും പറയരുത്", "কাউকে বলবেন না", "કોઈને કહેશો નહીં"]))] }
     ];
 
     function scan(input) {
@@ -135,6 +153,12 @@
         if (r.re.some(x => x.test(r.raw ? raw : cleaned))) { score += r.w; hits.push(r); }
       });
       return { score, hits };
+    }
+
+    function detectScripts(t) {
+      const S = [["Hindi or Marathi", /[\u0900-\u097F]/], ["Bengali", /[\u0980-\u09FF]/], ["Gujarati", /[\u0A80-\u0AFF]/], ["Tamil", /[\u0B80-\u0BFF]/], ["Telugu", /[\u0C00-\u0C7F]/], ["Kannada", /[\u0C80-\u0CFF]/], ["Malayalam", /[\u0D00-\u0D7F]/]];
+      const found = S.filter(s => s[1].test(t)).map(s => s[0]);
+      return found.length ? found.join(", ") + " script" : "Roman letters (English, Hinglish, Tanglish and similar)";
     }
 
     /* PAGE: reads the box, shows the result. */
@@ -168,6 +192,7 @@
         hits.forEach(h => { html += `<li><strong>${h.title}</strong>${h.why}</li>`; });
         html += "</ul>";
       }
+      html += `<p class="note">Looks like: ${detectScripts(text)}</p>`;
       out.innerHTML = html;
     }
 
