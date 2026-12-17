@@ -52,6 +52,14 @@
     .help { margin-top: 48px; padding: 22px; background: var(--ink); color: #fff; border: 3px solid var(--ink); }
     .help strong { font-family: var(--display); font-size: 1.4rem; }
     .help a { color: var(--yellow); }
+    .tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+    .tabs button { background: #fff; }
+    .tabs button[aria-selected="true"] { background: var(--violet); color: #fff; }
+    fieldset { margin: 14px 0 0; padding: 8px 14px 10px; border: 3px solid var(--ink); }
+    legend { padding: 0 8px; font-weight: 800; }
+    .tick { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; cursor: pointer; }
+    .tick input { flex: none; width: 22px; height: 22px; margin-top: 2px; accent-color: var(--violet); }
+    #url { width: 100%; margin-top: 10px; padding: 12px; font: inherit; color: var(--ink); background: var(--paper); border: 3px solid var(--ink); }
     footer { padding: 24px 0 40px; font-size: 0.92rem; }
   </style>
 </head>
@@ -63,7 +71,7 @@
     </header>
 
     <h1>Catch the con before it catches you.</h1>
-    <p class="lead">Got a strange message or call? Paste it here. Pidi shows the fraud warning signs hiding inside it.</p>
+    <p class="lead">Got a strange call, message or link? Pidi walks you through 5 Gates, based on advice from I4C, RBI and NPCI, and tells you when to stop.</p>
     <ul class="chips">
       <li>Free</li>
       <li>Private</li>
@@ -71,14 +79,40 @@
     </ul>
 
     <div class="card">
-      <label for="msg">Paste the message or type what the caller said</label>
-      <textarea id="msg" rows="6" placeholder="Example: Your SIM will be blocked today. Update KYC at this link..."></textarea>
-      <div class="row">
-        <button type="button" class="go" onclick="checkText()">Catch it</button>
-        <button type="button" class="try" onclick="fillExample()">Try an example</button>
+      <div class="tabs" role="tablist">
+        <button type="button" id="t-gates" role="tab" aria-selected="true" onclick="showTab('gates')">Answer the 5 gates</button>
+        <button type="button" id="t-link" role="tab" aria-selected="false" onclick="showTab('link')">Check a link</button>
+        <button type="button" id="t-paste" role="tab" aria-selected="false" onclick="showTab('paste')">Paste a message</button>
       </div>
-      <p class="note">Your text stays in your browser. Nothing is sent anywhere.</p>
-      <div id="result" aria-live="polite"></div>
+
+      <div id="p-gates">
+        <p class="note">Tap everything that matches. It works for calls, WhatsApp, SMS, email and screenshots, so you do not need to paste anything.</p>
+        <div id="gates"></div>
+        <div class="row"><button type="button" class="go" onclick="runGates()">Catch it</button></div>
+        <div id="gate-result" aria-live="polite"></div>
+      </div>
+
+      <div id="p-link" hidden>
+        <label for="url">Paste the link, or the whole message that has the link</label>
+        <input id="url" type="text" placeholder="Example: https://sbi-kyc-update.xyz/login">
+        <div class="row">
+          <button type="button" class="go" onclick="runLink()">Check link</button>
+          <button type="button" class="try" onclick="fillLink()">Try an example</button>
+        </div>
+        <p class="note">Pidi reads only the address. It does not open the link or see the page.</p>
+        <div id="link-result" aria-live="polite"></div>
+      </div>
+
+      <div id="p-paste" hidden>
+        <label for="msg">Paste the message or type what the caller said</label>
+        <textarea id="msg" rows="6" placeholder="Example: Your SIM will be blocked today. Update KYC at this link..."></textarea>
+        <div class="row">
+          <button type="button" class="go" onclick="checkText()">Catch it</button>
+          <button type="button" class="try" onclick="fillExample()">Try an example</button>
+        </div>
+        <p class="note">Your text stays in your browser. Nothing is sent anywhere.</p>
+        <div id="result" aria-live="polite"></div>
+      </div>
     </div>
 
     <h2>Common cons right now</h2>
@@ -201,6 +235,134 @@
         "This is an officer from CBI. A parcel in your name has illegal items. You are under digital arrest. Stay on the video call and do not tell anyone. Pay Rs 50000 to the RBI safe account immediately or you will be arrested.";
       checkText();
     }
+
+    /* GATES: tap the conditions. Hard stops follow advice from I4C, RBI and NPCI. */
+    const GATES = [
+      { name: "Gate 1: Did you expect it?", items: [
+        { t: "They contacted me first and I was not expecting it", w: 1 },
+        { t: "They say they are police, CBI, a bank, a company or a government office", w: 1 } ] },
+      { name: "Gate 2: What do they want?", items: [
+        { t: "They want my OTP, PIN, CVV or password", hard: 1, why: "No real bank, company or officer needs these. Never share them." },
+        { t: "They want me to pay money (fine, fee, deposit or a 'safe account')", hard: 1, why: "Real authorities do not collect fines or deposits over a call or message." },
+        { t: "They want me to scan a QR code or approve a UPI request to 'receive' money", hard: 1, why: "You never need to scan, approve or enter your PIN to receive money." },
+        { t: "They want me to install an app or share my screen", hard: 1, why: "Remote apps let a stranger control your phone and bank apps." },
+        { t: "They want my KYC, Aadhaar or PAN details or documents", w: 1, why: "Real KYC is done in your bank's official app, website or branch." } ] },
+      { name: "Gate 3: How do they push?", items: [
+        { t: "They say I am under arrest or 'digital arrest', or they question me on a video call", hard: 1, why: "Police and officials do not interrogate people on video calls. This is a known fraud." },
+        { t: "They are rushing or threatening me (block, arrest, legal action)", w: 1, why: "Fear and hurry stop you from thinking." },
+        { t: "They tell me to keep it secret or to stay on the call", w: 1, why: "Cons isolate you so nobody can warn you." } ] },
+      { name: "Gate 4: Where does it lead?", items: [
+        { t: "There is a link I did not ask for (test it in the Check a link tab)", w: 1, why: "Fake links copy real websites to steal your details." },
+        { t: "It promises easy money, a prize or guaranteed returns", w: 1, why: "If it sounds too good to be true, it is." } ] }
+    ];
+    const G5 = " Gate 5: verify it yourself. Call the official number on your bank card or the company's real website, never the number or link in the message.";
+
+    function judgeGates(ids) {
+      const picked = ids.map(id => { const [g, i] = id.split("-").map(Number); return GATES[g].items[i]; })
+        .sort((a, b) => (b.hard ? 1 : 0) - (a.hard ? 1 : 0));
+      const hard = picked.filter(p => p.hard).length;
+      const soft = picked.filter(p => !p.hard).reduce((s, p) => s + p.w, 0);
+      const items = picked.map(p => ({ title: p.t, why: p.why || "" }));
+      if (hard) return { level: "high", head: "Stop. This matches a known fraud pattern.", note: "Do not pay, scan, install or share anything. End the call or ignore the message." + G5 + " Already lost money? Call 1930.", items };
+      if (soft >= 3) return { level: "high", head: "Many warning signs. Treat it as a con.", note: "Do not reply, pay or share any code." + G5, items };
+      if (soft >= 1) return { level: "mid", head: "A few warning signs. Slow down.", note: "Do not click, pay or share anything until you check." + G5, items };
+      return { level: "ok", head: "No warning signs ticked", note: "That does not mean it is genuine." + G5, items };
+    }
+
+    /* LINK CHECK: reads only the address. It never opens the link. */
+    const SHORT = ["bit.ly", "tinyurl.com", "goo.gl", "t.co", "is.gd", "cutt.ly", "rb.gy", "shorturl.at", "ow.ly", "tiny.cc", "bitly.com"];
+    const BADTLD = ["xyz", "top", "click", "work", "icu", "cfd", "sbs", "buzz", "rest", "monster", "cyou"];
+    const BRANDS = [
+      { n: "SBI", o: ["sbi.co.in", "onlinesbi.sbi", "sbicard.com"], k: ["sbi", "onlinesbi"] },
+      { n: "HDFC Bank", o: ["hdfcbank.com"], k: ["hdfc", "hdfcbank"] },
+      { n: "ICICI Bank", o: ["icicibank.com"], k: ["icici", "icicibank"] },
+      { n: "Axis Bank", o: ["axisbank.com"], k: ["axisbank"] },
+      { n: "Kotak", o: ["kotak.com"], k: ["kotak"] },
+      { n: "PNB", o: ["pnbindia.in"], k: ["pnb", "pnbindia"] },
+      { n: "Bank of Baroda", o: ["bankofbaroda.in", "bankofbaroda.com"], k: ["bankofbaroda"] },
+      { n: "Paytm", o: ["paytm.com"], k: ["paytm"] },
+      { n: "PhonePe", o: ["phonepe.com"], k: ["phonepe"] },
+      { n: "IRCTC", o: ["irctc.co.in"], k: ["irctc"] },
+      { n: "Income Tax", o: ["incometax.gov.in"], k: ["incometax"] },
+      { n: "Aadhaar (UIDAI)", o: ["uidai.gov.in"], k: ["uidai", "aadhaar"] },
+      { n: "EPFO", o: ["epfindia.gov.in"], k: ["epfo", "epfindia"] },
+      { n: "India Post", o: ["indiapost.gov.in"], k: ["indiapost"] },
+      { n: "Amazon", o: ["amazon.in", "amazon.com"], k: ["amazon"] },
+      { n: "Flipkart", o: ["flipkart.com"], k: ["flipkart"] },
+      { n: "RBI", o: ["rbi.org.in"], k: ["rbi"] },
+      { n: "NPCI", o: ["npci.org.in"], k: ["npci"] }
+    ];
+
+    function analyzeLink(raw) {
+      const m = raw.trim().match(/(?:https?:\/\/)?(?:(?:[\w-]+\.)+[a-z]{2,}|\d{1,3}(?:\.\d{1,3}){3})[^\s]*/i);
+      if (!m) return null;
+      let u;
+      try { u = new URL(/^https?:\/\//i.test(m[0]) ? m[0] : "https://" + m[0]); } catch (e) { return null; }
+      const host = u.hostname.toLowerCase();
+      const tokens = host.split(/[.-]/);
+      const flags = [];
+      const add = (w, hard, t, why) => flags.push({ w, hard, title: t, why });
+      const brand = BRANDS.find(b => b.o.some(d => host === d || host.endsWith("." + d)));
+      const restricted = /\.(gov|bank|fin)\.in$/.test(host);
+      const official = brand || restricted;
+
+      if (!official) {
+        const fake = BRANDS.find(b => b.k.some(k => tokens.some(tk => tk === k || (k.length >= 5 && tk.includes(k)))));
+        if (fake) add(0, true, "Looks like " + fake.n + ", but it is not " + fake.n + "'s real website", "The real " + fake.n + " addresses are " + fake.o.join(", ") + ". Anything else is not them, even if their name is in it.");
+        else if (tokens.some(tk => ["bank", "kyc", "refund", "reward", "claim", "verify"].includes(tk))) add(1, false, "Looks like a bank, KYC or refund page, but not on an official address", "Real banks use .bank.in and the government uses .gov.in.");
+      }
+      if (/\.apk(\?|$)/i.test(u.pathname)) add(0, true, "Downloads an app file (.apk)", "Apps installed from links can steal your messages and OTPs.");
+      if (SHORT.includes(host)) add(2, false, "Short link hides where it goes", "Do not open short links from strangers.");
+      if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host)) add(2, false, "Address is just numbers", "Real companies use proper names, not number addresses.");
+      if (host.includes("xn--")) add(2, false, "Uses look-alike letters", "Some letters are swapped for ones that look the same.");
+      if (u.username) add(2, false, "Has a hidden '@' trick", "Everything before the @ is ignored. The real site is after it.");
+      if (/^http:\/\//i.test(m[0])) add(1, false, "Not a secure connection (http)", "Real banks and payment pages use https.");
+      if (BADTLD.includes(host.split(".").pop())) add(1, false, "Uses an ending often seen in fraud sites", "Banks and governments do not use endings like ." + host.split(".").pop() + ".");
+      if ((host.match(/-/g) || []).length >= 3 || host.split(".").length >= 5) add(1, false, "Very long, hyphen-heavy address", "Fraud sites stuff many words into the address to look real.");
+
+      const hard = flags.some(f => f.hard);
+      const soft = flags.reduce((s, f) => s + f.w, 0);
+      const items = flags.sort((a, b) => (b.hard ? 1 : 0) - (a.hard ? 1 : 0));
+      const where = "Address checked: " + host + ". ";
+      if (hard) return { level: "high", head: "Stop. Do not open or enter anything here.", note: where + "Pidi cannot see the page, only the address. Go to the real website by typing it yourself.", items };
+      if (soft >= 3) return { level: "high", head: "Many warning signs in this link.", note: where + "Do not enter any details.", items };
+      if (soft >= 1) return { level: "mid", head: "A few warning signs in this link.", note: where + "Be careful. Type the real website yourself instead.", items };
+      if (official) return { level: "ok", head: "This is an official-looking address", note: where + (brand ? "It matches " + brand.n + "'s real address." : "It ends in .gov.in, .bank.in or .fin.in, which only government bodies, banks and finance firms can get.") + " Read the spelling letter by letter. This is a good sign, not a guarantee.", items };
+      return { level: "ok", head: "No tricks found in the address", note: where + "Pidi cannot see the page or how old the site is. If it came from a message you did not expect, do not enter details.", items };
+    }
+
+    function esc(s) { return s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+    function verdictHtml(v) {
+      const cls = v.level === "ok" ? "" : v.level === "mid" ? "mid" : "high";
+      const pct = v.level === "ok" ? 6 : v.level === "mid" ? 50 : 100;
+      let h = `<div class="track" aria-hidden="true"><div class="fill ${cls}" style="width:${pct}%"></div></div>`;
+      h += `<p class="verdict ${cls}"><strong>${esc(v.head)}</strong>${esc(v.note)}</p>`;
+      if (v.items.length) h += '<ul class="flags">' + v.items.map(i => `<li><strong>${esc(i.title)}</strong>${esc(i.why || "")}</li>`).join("") + "</ul>";
+      return h;
+    }
+
+    /* PAGE WIRING for tabs, gates and link check */
+    function renderGates() {
+      document.getElementById("gates").innerHTML = GATES.map((g, gi) => `<fieldset><legend>${g.name}</legend>` +
+        g.items.map((it, ii) => `<label class="tick"><input type="checkbox" value="${gi}-${ii}"><span>${it.t}</span></label>`).join("") + "</fieldset>").join("");
+    }
+    function runGates() {
+      const ids = [...document.querySelectorAll("#gates input:checked")].map(i => i.value);
+      document.getElementById("gate-result").innerHTML = verdictHtml(judgeGates(ids));
+    }
+    function runLink() {
+      const v = analyzeLink(document.getElementById("url").value);
+      document.getElementById("link-result").innerHTML = v ? verdictHtml(v) : '<p class="verdict mid"><strong>No link found</strong>Paste a link, or a message that has a link in it.</p>';
+    }
+    function fillLink() { document.getElementById("url").value = "https://sbi-kyc-update.xyz/login"; runLink(); }
+    function showTab(id) {
+      ["gates", "link", "paste"].forEach(t => {
+        document.getElementById("p-" + t).hidden = t !== id;
+        document.getElementById("t-" + t).setAttribute("aria-selected", t === id);
+      });
+    }
+
+    renderGates();
   </script>
 </body>
 </html>
