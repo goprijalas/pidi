@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <style>
+    body { width: 280px; margin: 0; padding: 16px; font: 14px/1.45 system-ui, sans-serif; background: #111827; color: #f9fafb; }
+    h1 { font-size: 18px; margin: 0 0 4px; }
+    .ok { color: #4ade80; font-weight: 600; }
+    .card { background: #1f2937; border-radius: 10px; padding: 10px 12px; margin: 12px 0; }
+    .row { display: flex; justify-content: space-between; margin: 3px 0; }
+    .row span:first-child { color: #9ca3af; }
+    button { width: 100%; padding: 9px; border: 0; border-radius: 8px; background: #6366f1; color: #fff; font-weight: 600; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: default; }
+    input { box-sizing: border-box; width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #374151; background: #111827; color: #f9fafb; }
+    #answer { margin-top: 8px; font-weight: 600; min-height: 18px; }
+    #msg { margin-top: 8px; min-height: 18px; font-size: 12px; color: #9ca3af; }
+  </style>
+</head>
+<body>
+  <h1>🛡️ Pidi</h1>
+  <div class="ok">Protection is ON</div>
+  <div class="card">
+    <div class="row"><span>Known scam sites</span><span id="count">…</span></div>
+    <div class="row"><span>Last updated</span><span id="when">…</span></div>
+    <div class="row"><span>Source</span><span id="source">…</span></div>
+    <div class="row"><span>AI model</span><span id="model">…</span></div>
+  </div>
+  <button id="refresh">Update now</button>
+  <div id="msg"></div>
+  <div class="card">
+    <div style="margin-bottom:6px">🧠 Ask Pidi's AI about a website name</div>
+    <input id="name" placeholder="example: secure-kyc-update-2026.top">
+    <button id="try" style="margin-top:6px">Check this name</button>
+    <div id="answer"></div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
